@@ -1,0 +1,215 @@
+{
+  "info": {
+    "name": "pagoya-api",
+    "description": "Coleccion Postman para PagoYa API - Plataforma Fintech de Pagos y Billetera Digital",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_postman_id": "b1f7e2c0-9d3a-4f1e-9a2b-pagoya0000001"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:8080",
+      "type": "string"
+    },
+    {
+      "key": "user_id",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "role_id",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "customer_id",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "account_number",
+      "value": "1234567890",
+      "type": "string"
+    },
+    {
+      "key": "target_account_number",
+      "value": "9876543210",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "auth",
+      "description": "Endpoints de autenticacion y registro de usuarios",
+      "item": [
+        {
+          "name": "register",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"juan.perez@pagoya.com\",\n  \"password\": \"secret123\",\n  \"verified\": false,\n  \"role\": {\n    \"id\": {{role_id}}\n  }\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/auth/register",
+              "host": ["{{base_url}}"],
+              "path": ["api", "auth", "register"]
+            },
+            "description": "Registra un nuevo usuario. Devuelve 201 con el usuario creado."
+          }
+        }
+      ]
+    },
+    {
+      "name": "customers",
+      "description": "Gestion de clientes asociados a usuarios",
+      "item": [
+        {
+          "name": "create",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fullName\": \"Juan Perez Gomez\",\n  \"dni\": \"76543210\",\n  \"phone\": \"+51987654321\",\n  \"user\": {\n    \"id\": {{user_id}}\n  }\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/customers",
+              "host": ["{{base_url}}"],
+              "path": ["api", "customers"]
+            },
+            "description": "Crea un cliente asociado a un userId existente."
+          }
+        },
+        {
+          "name": "find by id",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/customers/{{customer_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["api", "customers", "{{customer_id}}"]
+            },
+            "description": "Obtiene un cliente por su id."
+          }
+        }
+      ]
+    },
+    {
+      "name": "accounts",
+      "description": "Gestion de cuentas (billeteras) del cliente",
+      "item": [
+        {
+          "name": "create",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"type\": \"SAVINGS\",\n  \"customer\": {\n    \"id\": {{customer_id}}\n  }\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/accounts",
+              "host": ["{{base_url}}"],
+              "path": ["api", "accounts"]
+            },
+            "description": "Crea una cuenta. type: SAVINGS | CHECKING. accountNumber, balance y status son generados por el servidor (RN-08: estado inicial ACTIVE, saldo 0)."
+          }
+        },
+        {
+          "name": "create target account",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"type\": \"CHECKING\",\n  \"customer\": {\n    \"id\": {{customer_id}}\n  }\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/accounts",
+              "host": ["{{base_url}}"],
+              "path": ["api", "accounts"]
+            },
+            "description": "Crea una segunda cuenta para probar transferencias."
+          }
+        },
+        {
+          "name": "find by account number",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/accounts/{{account_number}}",
+              "host": ["{{base_url}}"],
+              "path": ["api", "accounts", "{{account_number}}"]
+            },
+            "description": "Obtiene una cuenta por su numero."
+          }
+        }
+      ]
+    },
+    {
+      "name": "transfers",
+      "description": "Transferencias entre cuentas",
+      "item": [
+        {
+          "name": "create transfer",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"sourceAccount\": {\n    \"accountNumber\": \"{{account_number}}\"\n  },\n  \"targetAccount\": {\n    \"accountNumber\": \"{{target_account_number}}\"\n  },\n  \"amount\": 250.00,\n  \"currency\": \"PEN\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/transfers",
+              "host": ["{{base_url}}"],
+              "path": ["api", "transfers"]
+            },
+            "description": "Crea una transferencia entre dos cuentas. currency: PEN | USD | EUR. status, exchangeRate y createdAt son generados por el servidor (RN-12, RN-14)."
+          }
+        },
+        {
+          "name": "find by account number",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/transfers/account/{{account_number}}",
+              "host": ["{{base_url}}"],
+              "path": ["api", "transfers", "account", "{{account_number}}"]
+            },
+            "description": "Lista todas las transferencias originadas desde una cuenta (sourceAccount.accountNumber)."
+          }
+        }
+      ]
+    }
+  ]
+}
